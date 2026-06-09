@@ -1,3 +1,4 @@
+import os
 from telegram import Update, InlineKeyboardButton, InlineKeyboardMarkup
 from telegram.ext import (
     Application,
@@ -8,7 +9,12 @@ from telegram.ext import (
     filters
 )
 
-TOKEN = "8984968889:AAE-N_csTQfgExAW9SDcVOlBTiZcP9oNa0A"
+# ✅ أخذ التوكن من Environment Variable
+TOKEN = os.getenv("TOKEN")
+
+# ⚠️ حماية: إذا ما في توكن يوقف البرنامج برسالة واضحة
+if not TOKEN:
+    raise ValueError("❌ TOKEN is not set in Environment Variables")
 
 
 # ===== START =====
@@ -38,7 +44,7 @@ async def button_handler(update: Update, context: ContextTypes.DEFAULT_TYPE):
     await query.answer()
 
     choice = query.data
-    context.user_data["action"] = choice  # نحفظ اختيار المستخدم
+    context.user_data["action"] = choice
 
     if choice == "news":
         msg = "📰 أرسل الآن نص الخبر أو الرابط للتحقق منه."
@@ -55,27 +61,22 @@ async def button_handler(update: Update, context: ContextTypes.DEFAULT_TYPE):
 # ===== USER MESSAGE HANDLER =====
 async def handle_message(update: Update, context: ContextTypes.DEFAULT_TYPE):
     action = context.user_data.get("action")
-
     user_text = update.message.text
 
-    # ===== NEWS CHECK =====
     if action == "news":
-        result = f"🔍 تم تحليل الخبر:\n\n'{user_text}'\n\n🧠 النتيجة: (Demo) الخبر يحتاج تحقق من مصادر متعددة."
-    
-    # ===== IMAGE CHECK =====
-    elif action == "image":
-        result = "🖼️ تم استلام الصورة.\n🔎 جاري فحصها (Demo: لا يوجد تحليل حقيقي بعد)."
+        result = f"🔍 تم تحليل الخبر:\n\n'{user_text}'\n\n🧠 النتيجة: (Demo) يحتاج تحقق من مصادر متعددة."
 
-    # ===== VIDEO CHECK =====
+    elif action == "image":
+        result = "🖼️ تم استلام الصورة.\n🔎 جاري الفحص (Demo)."
+
     elif action == "video":
         result = f"🎥 تم استلام الفيديو:\n{user_text}\n\n🔎 جاري التحليل (Demo)."
 
-    # ===== REWRITE =====
     elif action == "rewrite":
         result = (
             "✍️ إعادة الصياغة:\n\n"
             f"{user_text}\n\n"
-            "📰 الصياغة الصحفية: (Demo) سيتم تحويل النص لأسلوب صحفي احترافي."
+            "📰 الصياغة الصحفية: (Demo) سيتم تحسين الأسلوب."
         )
 
     else:
